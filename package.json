@@ -17,14 +17,14 @@
     "url": "https://github.com/Aloeminium108/risc-v-emulator/issues"
   },
   "scripts": {
-    "test": "npm run build; jest",
+    "test": "jest",
     "build": "tsc",
     "start": "npm run build; node ./dist"
   },
   "author": "Alice Parrish",
   "license": "ISC",
   "devDependencies": {
-    "@types/jest": "^29.5.3",
+    "@types/jest": "^29.5.14",
     "jest": "^29.6.1",
     "ts-jest": "^29.1.1"
   }

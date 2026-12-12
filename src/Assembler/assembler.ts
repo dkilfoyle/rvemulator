@@ -50,6 +50,24 @@ export class Assembler {
 
       case InstructionType.I:
         switch (i_Subtypes.get(tokens[0])!! as ImmediateSubtypes) {
+          case ImmediateSubtypes.Csr:
+            instruction = new I_Type({
+              ...baseValues,
+              rd: parseRegister(tokens[1]),
+              rs1: parseRegister(tokens[3]),
+              imm: parseInt(tokens[2]),
+            });
+            break;
+
+          case ImmediateSubtypes.CsrImmediate:
+            instruction = new I_Type({
+              ...baseValues,
+              rd: parseRegister(tokens[1]),
+              rs1: parseInt(tokens[3]),
+              imm: parseInt(tokens[2]),
+            });
+            break;
+
           case ImmediateSubtypes.Normal:
             instruction = new I_Type({
               ...baseValues,
@@ -280,6 +298,13 @@ const instructionTable = new Map<string, InstructionValues>([
   ["remu", { type: InstructionType.R, opcode: 0x33, func3: 0x7, func7: 0x01 }],
 
   ["ecall", { type: InstructionType.I, opcode: 0x73, func3: 0x0, func7: 0x00 }],
+  ["mret", { type: InstructionType.I, opcode: 0x73, func3: 0x0, func7: 0x18, imm: 0x302 }],
+  ["csrrw", { type: InstructionType.I, opcode: 0x73, func3: 0x1 }],
+  ["csrrs", { type: InstructionType.I, opcode: 0x73, func3: 0x2 }],
+  ["csrrc", { type: InstructionType.I, opcode: 0x73, func3: 0x3 }],
+  ["csrrwi", { type: InstructionType.I, opcode: 0x73, func3: 0x5 }],
+  ["csrrsi", { type: InstructionType.I, opcode: 0x73, func3: 0x6 }],
+  ["csrrci", { type: InstructionType.I, opcode: 0x73, func3: 0x7 }],
 ]);
 
 enum ImmediateSubtypes {
@@ -287,6 +312,8 @@ enum ImmediateSubtypes {
   Shamt,
   Indexed,
   Ecall,
+  Csr,
+  CsrImmediate,
 }
 
 const i_Subtypes = new Map<string, ImmediateSubtypes>([
@@ -310,4 +337,11 @@ const i_Subtypes = new Map<string, ImmediateSubtypes>([
   ["srai", ImmediateSubtypes.Shamt],
 
   ["ecall", ImmediateSubtypes.Ecall],
+  ["mret", ImmediateSubtypes.Ecall],
+  ["csrrw", ImmediateSubtypes.Csr],
+  ["csrrs", ImmediateSubtypes.Csr],
+  ["csrrc", ImmediateSubtypes.Csr],
+  ["csrrwi", ImmediateSubtypes.CsrImmediate],
+  ["csrrsi", ImmediateSubtypes.CsrImmediate],
+  ["csrrci", ImmediateSubtypes.CsrImmediate],
 ]);

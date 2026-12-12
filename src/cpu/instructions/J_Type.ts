@@ -1,7 +1,14 @@
 import { getBit, getRange, setRange, signExtend } from "../../utils/bitops";
 import { CPU } from "../cpu";
 import { Machine } from "../machine";
-import { HasImmediate, Instruction, InstructionType, InstructionValues, OpcodeFuncTable, OpcodeTable } from "./Instruction";
+import {
+  HasImmediate,
+  Instruction,
+  InstructionType,
+  InstructionValues,
+  OpcodeFuncTable,
+  OpcodeTable,
+} from "./Instruction";
 
 /**
 J-type: exclusively used by jump and link JAL
@@ -34,14 +41,6 @@ export class J_Type extends Instruction implements HasImmediate {
     }
   }
 
-  get rd() {
-    return getRange(this.bits, 11, 7);
-  }
-
-  set rd(value: number) {
-    this.bits = setRange(this.bits, value, 11, 7);
-  }
-
   get imm() {
     return signExtend(this.immU, 21);
   }
@@ -49,7 +48,12 @@ export class J_Type extends Instruction implements HasImmediate {
   get immU() {
     const imm = getRange(this.bits, 31, 12);
 
-    return (getRange(imm, 18, 9) << 1) + (getBit(imm, 8) << 11) + (getRange(imm, 7, 0) << 12) + (getBit(imm, 19) << 20);
+    return (
+      (getRange(imm, 18, 9) << 1) +
+      (getBit(imm, 8) << 11) +
+      (getRange(imm, 7, 0) << 12) +
+      (getBit(imm, 19) << 20)
+    );
   }
 
   set imm(value: number) {

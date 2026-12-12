@@ -1,5 +1,6 @@
 import { Assembler } from "../Assembler/assembler";
 import { Machine } from "../cpu/machine";
+import { PrivilegeLevel, PrivilegeException } from "../cpu/priviledged_cpu";
 import { RegisterSet } from "../cpu/registers";
 
 describe("Testing RegisterSet class:", () => {
@@ -34,10 +35,18 @@ describe("Testing R-Type instruction execution:", () => {
 
     machine.registerSet.setRegister(1, -2);
     machine.registerSet.setRegister(2, 3);
-    machine.cpu.executeInstruction(Assembler.assembleLine("mul x3, x1, x2").bits);
-    machine.cpu.executeInstruction(Assembler.assembleLine("mulh x4, x1, x2").bits);
-    machine.cpu.executeInstruction(Assembler.assembleLine("mulhsu x5, x1, x2").bits);
-    machine.cpu.executeInstruction(Assembler.assembleLine("mulhu x6, x1, x2").bits);
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("mul x3, x1, x2").bits,
+    );
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("mulh x4, x1, x2").bits,
+    );
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("mulhsu x5, x1, x2").bits,
+    );
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("mulhu x6, x1, x2").bits,
+    );
 
     expect(machine.registerSet.getRegister(3)).toBe(-6);
     expect(machine.registerSet.getRegister(4)).toBe(-1);
@@ -50,13 +59,21 @@ describe("Testing R-Type instruction execution:", () => {
 
     machine.registerSet.setRegister(1, -7);
     machine.registerSet.setRegister(2, 3);
-    machine.cpu.executeInstruction(Assembler.assembleLine("div x3, x1, x2").bits);
-    machine.cpu.executeInstruction(Assembler.assembleLine("rem x4, x1, x2").bits);
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("div x3, x1, x2").bits,
+    );
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("rem x4, x1, x2").bits,
+    );
 
     machine.registerSet.setRegisterU(1, 0xffffffff);
     machine.registerSet.setRegisterU(2, 2);
-    machine.cpu.executeInstruction(Assembler.assembleLine("divu x5, x1, x2").bits);
-    machine.cpu.executeInstruction(Assembler.assembleLine("remu x6, x1, x2").bits);
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("divu x5, x1, x2").bits,
+    );
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("remu x6, x1, x2").bits,
+    );
 
     expect(machine.registerSet.getRegister(3)).toBe(-2);
     expect(machine.registerSet.getRegister(4)).toBe(-1);
@@ -69,18 +86,65 @@ describe("Testing R-Type instruction execution:", () => {
 
     machine.registerSet.setRegister(1, 0);
     machine.registerSet.setRegister(2, 0);
-    machine.cpu.executeInstruction(Assembler.assembleLine("div x3, x1, x2").bits);
-    machine.cpu.executeInstruction(Assembler.assembleLine("rem x4, x1, x2").bits);
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("div x3, x1, x2").bits,
+    );
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("rem x4, x1, x2").bits,
+    );
 
     machine.registerSet.setRegister(1, -0x80000000);
     machine.registerSet.setRegister(2, -1);
-    machine.cpu.executeInstruction(Assembler.assembleLine("div x5, x1, x2").bits);
-    machine.cpu.executeInstruction(Assembler.assembleLine("rem x6, x1, x2").bits);
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("div x5, x1, x2").bits,
+    );
+    machine.cpu.executeInstruction(
+      Assembler.assembleLine("rem x6, x1, x2").bits,
+    );
 
     expect(machine.registerSet.getRegister(3)).toBe(-1);
     expect(machine.registerSet.getRegister(4)).toBe(0);
     expect(machine.registerSet.getRegister(5)).toBe(-0x80000000);
     expect(machine.registerSet.getRegister(6)).toBe(0);
+  });
+});
+
+describe("Testing privilege levels:", () => {
+  test("Starts in machine mode and can enter user mode", () => {
+    const machine = new Machine();
+
+    expect(machine.cpu.privilegeLevel).toBe(PrivilegeLevel.Machine);
+    machine.cpu.enterUserMode();
+    expect(machine.cpu.privilegeLevel).toBe(PrivilegeLevel.User);
+  });
+
+  test("Prevents user mode access to machine-only memory", () => {
+    const machine = new Machine();
+    machine.cpu.enterUserMode();
+
+    expect(() => machine.cpu.checkMemoryAccess(0x1000, "UART access")).toThrow(
+      PrivilegeException,
+    );
+  });
+
+  test("Prevents user mode access to machine-only CSRs", () => {
+    const machine = new Machine();
+    machine.cpu.enterUserMode();
+
+    expect(() => machine.cpu.readCsr(0x300)).toThrow(PrivilegeException);
+  });
+
+  test("ECALL traps and MRET returns to user mode", () => {
+    const machine = new Machine();
+
+    machine.cpu.enterUserMode();
+    machine.cpu.executeInstruction(Assembler.assembleLine("ecall").bits);
+
+    expect(machine.cpu.privilegeLevel).toBe(PrivilegeLevel.Machine);
+    expect(machine.cpu.mcause).toBe(8);
+
+    machine.cpu.executeInstruction(Assembler.assembleLine("mret").bits);
+    expect(machine.cpu.privilegeLevel).toBe(PrivilegeLevel.User);
   });
 });
 

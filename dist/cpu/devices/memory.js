@@ -3,11 +3,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Memory = exports.MemoryDevice = void 0;
 class MemoryDevice {
     constructor(params) {
-        var _a;
+        var _a, _b;
         this.start = params.start;
         this.end = params.end;
         this.remap = (_a = params.remap) !== null && _a !== void 0 ? _a : true;
         this.name = params.name;
+        this.machineOnly = (_b = params.machineOnly) !== null && _b !== void 0 ? _b : false;
     }
     getDeviceAddress(memoryAddress) {
         return this.remap ? memoryAddress - this.start : memoryAddress;

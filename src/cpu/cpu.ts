@@ -11,6 +11,7 @@ import { Machine } from "./machine";
 export class CPU {
   machine: Machine;
   pc: number;
+
   constructor(machine: Machine, pc: number) {
     this.pc = pc;
     this.machine = machine;
@@ -22,7 +23,9 @@ export class CPU {
   }
 
   executeInstruction(instructionBits: number) {
-    const instructionType = opcodeTypeTable.get(getRange(instructionBits, 6, 0));
+    const instructionType = opcodeTypeTable.get(
+      getRange(instructionBits, 6, 0),
+    );
 
     switch (instructionType as InstructionType) {
       case InstructionType.R:

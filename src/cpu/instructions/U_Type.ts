@@ -1,7 +1,15 @@
 import { getBit, getRange, setRange, signExtend } from "../../utils/bitops";
 import { CPU } from "../cpu";
 import { Machine } from "../machine";
-import { FuncTable, HasImmediate, Instruction, InstructionType, InstructionValues, OpcodeFuncTable, OpcodeTable } from "./Instruction";
+import {
+  FuncTable,
+  HasImmediate,
+  Instruction,
+  InstructionType,
+  InstructionValues,
+  OpcodeFuncTable,
+  OpcodeTable,
+} from "./Instruction";
 
 /**
 Upper immediate: load or add a large 20-bit immediate into upper bits of a register
@@ -29,14 +37,6 @@ export class U_Type extends Instruction implements HasImmediate {
     if (options.imm) {
       this.imm = options.imm;
     }
-  }
-
-  get rd() {
-    return getRange(this.bits, 11, 7);
-  }
-
-  set rd(value: number) {
-    this.bits = setRange(this.bits, value, 11, 7);
   }
 
   get imm() {

@@ -1,11 +1,11 @@
-import { CPU } from "./cpu";
+import { PrivilegedCPU } from "./priviledged_cpu";
 import { Memory } from "./devices/memory";
 import { Ram } from "./devices/ram";
 import { Uart } from "./devices/uart";
 import { RegisterSet } from "./registers";
 
 export class Machine {
-  cpu: CPU;
+  cpu: PrivilegedCPU;
   memory: Memory;
   registerSet: RegisterSet;
 
@@ -14,7 +14,7 @@ export class Machine {
     this.memory.addMappedDevice(new Ram(64 * 1024, 0x80000000));
     this.memory.addMappedDevice(new Uart(0x1000));
     this.registerSet = new RegisterSet(32);
-    this.cpu = new CPU(this, 0x80000000);
+    this.cpu = new PrivilegedCPU(this, 0x80000000);
   }
 
   loadBin(bin: ArrayBuffer) {

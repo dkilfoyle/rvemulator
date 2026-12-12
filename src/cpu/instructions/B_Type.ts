@@ -1,7 +1,14 @@
 import { getBit, getRange, setRange, signExtend } from "../../utils/bitops";
 import { CPU } from "../cpu";
 import { Machine } from "../machine";
-import { FuncTable, HasImmediate, Instruction, InstructionType, InstructionValues, OpcodeFuncTable } from "./Instruction";
+import {
+  FuncTable,
+  HasImmediate,
+  Instruction,
+  InstructionType,
+  InstructionValues,
+  OpcodeFuncTable,
+} from "./Instruction";
 
 /**
 Branch instructions
@@ -39,30 +46,6 @@ export class B_Type extends Instruction implements HasImmediate {
     }
   }
 
-  get func3() {
-    return getRange(this.bits, 14, 12);
-  }
-
-  set func3(value: number) {
-    this.bits = setRange(this.bits, value, 14, 12);
-  }
-
-  get rs1() {
-    return getRange(this.bits, 19, 15);
-  }
-
-  set rs1(value: number) {
-    this.bits = setRange(this.bits, value, 19, 15);
-  }
-
-  get rs2() {
-    return getRange(this.bits, 24, 20);
-  }
-
-  set rs2(value: number) {
-    this.bits = setRange(this.bits, value, 24, 20);
-  }
-
   get imm() {
     return signExtend(this.immU, 13);
   }
@@ -71,7 +54,12 @@ export class B_Type extends Instruction implements HasImmediate {
     const imm5 = getRange(this.bits, 11, 7);
     const imm7 = getRange(this.bits, 31, 25);
 
-    return (getRange(imm5, 4, 1) << 1) + (getBit(imm5, 0) << 11) + (getRange(imm7, 5, 0) << 5) + (getBit(imm7, 6) << 12);
+    return (
+      (getRange(imm5, 4, 1) << 1) +
+      (getBit(imm5, 0) << 11) +
+      (getRange(imm7, 5, 0) << 5) +
+      (getBit(imm7, 6) << 12)
+    );
   }
 
   set imm(value: number) {
@@ -192,4 +180,6 @@ const opcode0x63func3Table: FuncTable<B_Type> = new Map([
   ],
 ]);
 
-export const b_TypeOpcodeTable: OpcodeFuncTable<B_Type> = new Map([[0x63, opcode0x63func3Table]]);
+export const b_TypeOpcodeTable: OpcodeFuncTable<B_Type> = new Map([
+  [0x63, opcode0x63func3Table],
+]);

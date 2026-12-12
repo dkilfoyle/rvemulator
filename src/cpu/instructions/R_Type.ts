@@ -53,38 +53,6 @@ export class R_Type extends Instruction {
     this.type = InstructionType.R;
   }
 
-  get rd() {
-    return getRange(this.bits, 11, 7);
-  }
-
-  set rd(value: number) {
-    this.bits = setRange(this.bits, value, 11, 7);
-  }
-
-  get func3() {
-    return getRange(this.bits, 14, 12);
-  }
-
-  set func3(value: number) {
-    this.bits = setRange(this.bits, value, 14, 12);
-  }
-
-  get rs1() {
-    return getRange(this.bits, 19, 15);
-  }
-
-  set rs1(value: number) {
-    this.bits = setRange(this.bits, value, 19, 15);
-  }
-
-  get rs2() {
-    return getRange(this.bits, 24, 20);
-  }
-
-  set rs2(value: number) {
-    this.bits = setRange(this.bits, value, 24, 20);
-  }
-
   get func7() {
     return getRange(this.bits, 31, 25);
   }

@@ -53,6 +53,7 @@ export declare class I_Type extends Instruction implements HasImmediate {
     set shamt(value: number);
     get imm(): number;
     get immU(): number;
+    get func12(): number;
     set imm(value: number);
 }
 export declare const i_TypeOpcodeTable: OpcodeFuncTable<I_Type>;

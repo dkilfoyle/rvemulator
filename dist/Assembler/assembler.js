@@ -36,6 +36,12 @@ class Assembler {
                 break;
             case Instruction_1.InstructionType.I:
                 switch (i_Subtypes.get(tokens[0])) {
+                    case ImmediateSubtypes.Csr:
+                        instruction = new I_Type_1.I_Type(Object.assign(Object.assign({}, baseValues), { rd: parseRegister(tokens[1]), rs1: parseRegister(tokens[3]), imm: parseInt(tokens[2]) }));
+                        break;
+                    case ImmediateSubtypes.CsrImmediate:
+                        instruction = new I_Type_1.I_Type(Object.assign(Object.assign({}, baseValues), { rd: parseRegister(tokens[1]), rs1: parseInt(tokens[3]), imm: parseInt(tokens[2]) }));
+                        break;
                     case ImmediateSubtypes.Normal:
                         instruction = new I_Type_1.I_Type(Object.assign(Object.assign({}, baseValues), { rd: parseRegister(tokens[1]), rs1: parseRegister(tokens[2]), imm: parseInt(tokens[3]) }));
                         break;
@@ -210,6 +216,13 @@ const instructionTable = new Map([
     ["rem", { type: Instruction_1.InstructionType.R, opcode: 0x33, func3: 0x6, func7: 0x01 }],
     ["remu", { type: Instruction_1.InstructionType.R, opcode: 0x33, func3: 0x7, func7: 0x01 }],
     ["ecall", { type: Instruction_1.InstructionType.I, opcode: 0x73, func3: 0x0, func7: 0x00 }],
+    ["mret", { type: Instruction_1.InstructionType.I, opcode: 0x73, func3: 0x0, func7: 0x18, imm: 0x302 }],
+    ["csrrw", { type: Instruction_1.InstructionType.I, opcode: 0x73, func3: 0x1 }],
+    ["csrrs", { type: Instruction_1.InstructionType.I, opcode: 0x73, func3: 0x2 }],
+    ["csrrc", { type: Instruction_1.InstructionType.I, opcode: 0x73, func3: 0x3 }],
+    ["csrrwi", { type: Instruction_1.InstructionType.I, opcode: 0x73, func3: 0x5 }],
+    ["csrrsi", { type: Instruction_1.InstructionType.I, opcode: 0x73, func3: 0x6 }],
+    ["csrrci", { type: Instruction_1.InstructionType.I, opcode: 0x73, func3: 0x7 }],
 ]);
 var ImmediateSubtypes;
 (function (ImmediateSubtypes) {
@@ -217,6 +230,8 @@ var ImmediateSubtypes;
     ImmediateSubtypes[ImmediateSubtypes["Shamt"] = 1] = "Shamt";
     ImmediateSubtypes[ImmediateSubtypes["Indexed"] = 2] = "Indexed";
     ImmediateSubtypes[ImmediateSubtypes["Ecall"] = 3] = "Ecall";
+    ImmediateSubtypes[ImmediateSubtypes["Csr"] = 4] = "Csr";
+    ImmediateSubtypes[ImmediateSubtypes["CsrImmediate"] = 5] = "CsrImmediate";
 })(ImmediateSubtypes || (ImmediateSubtypes = {}));
 const i_Subtypes = new Map([
     ["jalr", ImmediateSubtypes.Indexed],
@@ -235,4 +250,11 @@ const i_Subtypes = new Map([
     ["srli", ImmediateSubtypes.Shamt],
     ["srai", ImmediateSubtypes.Shamt],
     ["ecall", ImmediateSubtypes.Ecall],
+    ["mret", ImmediateSubtypes.Ecall],
+    ["csrrw", ImmediateSubtypes.Csr],
+    ["csrrs", ImmediateSubtypes.Csr],
+    ["csrrc", ImmediateSubtypes.Csr],
+    ["csrrwi", ImmediateSubtypes.CsrImmediate],
+    ["csrrsi", ImmediateSubtypes.CsrImmediate],
+    ["csrrci", ImmediateSubtypes.CsrImmediate],
 ]);

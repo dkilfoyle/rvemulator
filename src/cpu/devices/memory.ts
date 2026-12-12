@@ -3,6 +3,7 @@ export type MemoryDeviceParams = {
   end: number;
   remap?: boolean;
   name?: string;
+  machineOnly?: boolean;
 };
 
 export class MemoryDevice {
@@ -10,12 +11,14 @@ export class MemoryDevice {
   end: number;
   remap: boolean;
   name?: string;
+  machineOnly: boolean;
 
   constructor(params: MemoryDeviceParams) {
     this.start = params.start;
     this.end = params.end;
     this.remap = params.remap ?? true;
     this.name = params.name;
+    this.machineOnly = params.machineOnly ?? false;
   }
 
   getDeviceAddress(memoryAddress: number) {

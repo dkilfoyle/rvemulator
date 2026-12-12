@@ -9,6 +9,7 @@ class Uart extends memory_1.MemoryDevice {
             start: address,
             end: address,
             remap: true,
+            machineOnly: true,
         });
     }
     writeUint8(address, value) {

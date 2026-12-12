@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const assembler_1 = require("../Assembler/assembler");
+const cpu_1 = require("../cpu/cpu");
 const machine_1 = require("../cpu/machine");
 const registers_1 = require("../cpu/registers");
 describe("Testing RegisterSet class:", () => {
@@ -63,6 +64,33 @@ describe("Testing R-Type instruction execution:", () => {
         expect(machine.registerSet.getRegister(4)).toBe(0);
         expect(machine.registerSet.getRegister(5)).toBe(-0x80000000);
         expect(machine.registerSet.getRegister(6)).toBe(0);
+    });
+});
+describe("Testing privilege levels:", () => {
+    test("Starts in machine mode and can enter user mode", () => {
+        const machine = new machine_1.Machine();
+        expect(machine.cpu.privilegeLevel).toBe(cpu_1.PrivilegeLevel.Machine);
+        machine.cpu.enterUserMode();
+        expect(machine.cpu.privilegeLevel).toBe(cpu_1.PrivilegeLevel.User);
+    });
+    test("Prevents user mode access to machine-only memory", () => {
+        const machine = new machine_1.Machine();
+        machine.cpu.enterUserMode();
+        expect(() => machine.cpu.checkMemoryAccess(0x1000, "UART access")).toThrow(cpu_1.PrivilegeException);
+    });
+    test("Prevents user mode access to machine-only CSRs", () => {
+        const machine = new machine_1.Machine();
+        machine.cpu.enterUserMode();
+        expect(() => machine.cpu.readCsr(0x300)).toThrow(cpu_1.PrivilegeException);
+    });
+    test("ECALL traps and MRET returns to user mode", () => {
+        const machine = new machine_1.Machine();
+        machine.cpu.enterUserMode();
+        machine.cpu.executeInstruction(assembler_1.Assembler.assembleLine("ecall").bits);
+        expect(machine.cpu.privilegeLevel).toBe(cpu_1.PrivilegeLevel.Machine);
+        expect(machine.cpu.mcause).toBe(8);
+        machine.cpu.executeInstruction(assembler_1.Assembler.assembleLine("mret").bits);
+        expect(machine.cpu.privilegeLevel).toBe(cpu_1.PrivilegeLevel.User);
     });
 });
 describe("Testing basic toy programs:", () => {

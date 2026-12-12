@@ -7,6 +7,7 @@ export class Uart extends MemoryDevice {
       start: address,
       end: address,
       remap: true,
+      machineOnly: true,
     });
   }
   writeUint8(address: number, value: number): void {

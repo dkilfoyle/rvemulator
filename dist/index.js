@@ -1,8 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Assembler = exports.RegisterSet = exports.CPU = void 0;
+exports.Assembler = exports.RegisterSet = exports.EnvironmentCallException = exports.IllegalInstructionException = exports.PrivilegeException = exports.PrivilegeLevel = exports.CPU = exports.machine = void 0;
+var machine_1 = require("./cpu/machine");
+Object.defineProperty(exports, "machine", { enumerable: true, get: function () { return machine_1.machine; } });
 var cpu_1 = require("./cpu/cpu");
 Object.defineProperty(exports, "CPU", { enumerable: true, get: function () { return cpu_1.CPU; } });
-Object.defineProperty(exports, "RegisterSet", { enumerable: true, get: function () { return cpu_1.RegisterSet; } });
+Object.defineProperty(exports, "PrivilegeLevel", { enumerable: true, get: function () { return cpu_1.PrivilegeLevel; } });
+Object.defineProperty(exports, "PrivilegeException", { enumerable: true, get: function () { return cpu_1.PrivilegeException; } });
+Object.defineProperty(exports, "IllegalInstructionException", { enumerable: true, get: function () { return cpu_1.IllegalInstructionException; } });
+Object.defineProperty(exports, "EnvironmentCallException", { enumerable: true, get: function () { return cpu_1.EnvironmentCallException; } });
+var registers_1 = require("./cpu/registers");
+Object.defineProperty(exports, "RegisterSet", { enumerable: true, get: function () { return registers_1.RegisterSet; } });
 var assembler_1 = require("./Assembler/assembler");
 Object.defineProperty(exports, "Assembler", { enumerable: true, get: function () { return assembler_1.Assembler; } });

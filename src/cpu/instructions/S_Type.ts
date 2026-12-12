@@ -1,7 +1,14 @@
 import { getRange, setRange, signExtend } from "../../utils/bitops";
 import { CPU } from "../cpu";
 import { Machine } from "../machine";
-import { FuncTable, HasImmediate, Instruction, InstructionType, InstructionValues, OpcodeFuncTable } from "./Instruction";
+import {
+  FuncTable,
+  HasImmediate,
+  Instruction,
+  InstructionType,
+  InstructionValues,
+  OpcodeFuncTable,
+} from "./Instruction";
 
 /**
 Store values from a source register (rs2) into memory at an address calculated from a base register (rs1) plus a sign-extended 12-bit offset (imm).
@@ -35,30 +42,6 @@ export class S_Type extends Instruction implements HasImmediate {
     }
   }
 
-  get func3() {
-    return getRange(this.bits, 14, 12);
-  }
-
-  set func3(value: number) {
-    this.bits = setRange(this.bits, value, 14, 12);
-  }
-
-  get rs1() {
-    return getRange(this.bits, 19, 15);
-  }
-
-  set rs1(value: number) {
-    this.bits = setRange(this.bits, value, 19, 15);
-  }
-
-  get rs2() {
-    return getRange(this.bits, 24, 20);
-  }
-
-  set rs2(value: number) {
-    this.bits = setRange(this.bits, value, 24, 20);
-  }
-
   get imm() {
     return signExtend(this.immU, 12);
   }
@@ -81,13 +64,14 @@ const opcode0x23func3Table: FuncTable<S_Type> = new Map([
     0x0, // sb
     (instruction: S_Type, machine: Machine) => {
       const { rs1, rs2, imm } = instruction;
-      const { registerSet, memory } = machine;
+      const { registerSet, memory, cpu } = machine;
 
       const rs1Value = registerSet.getRegister(rs1);
       const rs2Value = registerSet.getRegister(rs2);
 
       const byte = getRange(rs2Value, 7, 0);
 
+      cpu.checkMemoryAccess(rs1Value + imm, "Store");
       memory.writeInt8(rs1Value + imm, byte);
     },
   ],
@@ -96,13 +80,14 @@ const opcode0x23func3Table: FuncTable<S_Type> = new Map([
     0x1, // sh
     (instruction: S_Type, machine: Machine) => {
       const { rs1, rs2, imm } = instruction;
-      const { registerSet, memory } = machine;
+      const { registerSet, memory, cpu } = machine;
 
       const rs1Value = registerSet.getRegister(rs1);
       const rs2Value = registerSet.getRegister(rs2);
 
       const half = getRange(rs2Value, 15, 0);
 
+      cpu.checkMemoryAccess(rs1Value + imm, "Store");
       memory.writeInt16(rs1Value + imm, half);
     },
   ],
@@ -111,14 +96,17 @@ const opcode0x23func3Table: FuncTable<S_Type> = new Map([
     0x2, //sw
     (instruction: S_Type, machine: Machine) => {
       const { rs1, rs2, imm } = instruction;
-      const { registerSet, memory } = machine;
+      const { registerSet, memory, cpu } = machine;
 
       const rs1Value = registerSet.getRegister(rs1);
       const rs2Value = registerSet.getRegister(rs2);
 
+      cpu.checkMemoryAccess(rs1Value + imm, "Store");
       memory.writeInt32(rs1Value + imm, rs2Value);
     },
   ],
 ]);
 
-export const s_TypeOpcodeTable: OpcodeFuncTable<S_Type> = new Map([[0x23, opcode0x23func3Table]]);
+export const s_TypeOpcodeTable: OpcodeFuncTable<S_Type> = new Map([
+  [0x23, opcode0x23func3Table],
+]);

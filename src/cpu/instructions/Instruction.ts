@@ -42,9 +42,18 @@ export interface HasImmediate {
   immU: number;
 }
 
-export type OpcodeTable<T extends Instruction> = Map<number, (instruction: T, machine: Machine) => void>;
-export type OpcodeFuncTable<T extends Instruction> = Map<number, Map<number, (instruction: T, machine: Machine) => void>>;
-export type FuncTable<T extends Instruction> = Map<number, (instruction: T, machine: Machine) => void>;
+export type OpcodeTable<T extends Instruction> = Map<
+  number,
+  (instruction: T, machine: Machine) => void
+>;
+export type OpcodeFuncTable<T extends Instruction> = Map<
+  number,
+  Map<number, (instruction: T, machine: Machine) => void>
+>;
+export type FuncTable<T extends Instruction> = Map<
+  number,
+  (instruction: T, machine: Machine) => void
+>;
 
 export abstract class Instruction {
   bits: number;
@@ -85,7 +94,9 @@ export abstract class Instruction {
         this.bits = setRange(this.bits, options.shamt, 24, 20);
       }
     } else {
-      throw new Error("Instruction must be constructed with at least a binary value OR opcode value");
+      throw new Error(
+        "Instruction must be constructed with at least a binary value OR opcode value",
+      );
     }
   }
 
@@ -95,5 +106,37 @@ export abstract class Instruction {
 
   set opcode(value: number) {
     this.bits = setRange(this.bits, value, 6, 0);
+  }
+
+  get rd() {
+    return getRange(this.bits, 11, 7);
+  }
+
+  set rd(value: number) {
+    this.bits = setRange(this.bits, value, 11, 7);
+  }
+
+  get rs1() {
+    return getRange(this.bits, 19, 15);
+  }
+
+  set rs1(value: number) {
+    this.bits = setRange(this.bits, value, 19, 15);
+  }
+
+  get rs2() {
+    return getRange(this.bits, 24, 20);
+  }
+
+  set rs2(value: number) {
+    this.bits = setRange(this.bits, value, 24, 20);
+  }
+
+  get func3() {
+    return getRange(this.bits, 14, 12);
+  }
+
+  set func3(value: number) {
+    this.bits = setRange(this.bits, value, 14, 12);
   }
 }

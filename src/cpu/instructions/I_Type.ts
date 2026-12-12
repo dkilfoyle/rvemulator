@@ -1,6 +1,13 @@
 import { getRange, setRange, signExtend } from "../../utils/bitops";
 import { CPU } from "../cpu";
-import { FuncTable, HasImmediate, Instruction, InstructionType, InstructionValues, OpcodeFuncTable } from "./Instruction";
+import {
+  FuncTable,
+  HasImmediate,
+  Instruction,
+  InstructionType,
+  InstructionValues,
+  OpcodeFuncTable,
+} from "./Instruction";
 import { Machine } from "../machine";
 
 /**
@@ -55,30 +62,6 @@ export class I_Type extends Instruction implements HasImmediate {
     }
   }
 
-  get rd() {
-    return getRange(this.bits, 11, 7);
-  }
-
-  set rd(value: number) {
-    this.bits = setRange(this.bits, value, 11, 7);
-  }
-
-  get func3() {
-    return getRange(this.bits, 14, 12);
-  }
-
-  set func3(value: number) {
-    this.bits = setRange(this.bits, value, 14, 12);
-  }
-
-  get rs1() {
-    return getRange(this.bits, 19, 15);
-  }
-
-  set rs1(value: number) {
-    this.bits = setRange(this.bits, value, 19, 15);
-  }
-
   get func7() {
     return getRange(this.bits, 31, 25);
   }
@@ -103,6 +86,10 @@ export class I_Type extends Instruction implements HasImmediate {
     return getRange(this.bits, 31, 20);
   }
 
+  get func12() {
+    return getRange(this.bits, 31, 20);
+  }
+
   set imm(value: number) {
     this.bits = setRange(this.bits, value, 31, 20);
   }
@@ -118,6 +105,7 @@ const opcode0x03func3Table: FuncTable<I_Type> = new Map([
       const { rd, rs1, imm } = instruction;
       const rs1Value = registerSet.getRegister(rs1);
 
+      cpu.checkMemoryAccess(rs1Value + imm, "Load");
       const byte = memory.readInt8(rs1Value + imm);
       registerSet.setRegister(rd, byte);
 
@@ -132,6 +120,7 @@ const opcode0x03func3Table: FuncTable<I_Type> = new Map([
       const { rd, rs1, imm } = instruction;
       const rs1Value = registerSet.getRegister(rs1);
 
+      cpu.checkMemoryAccess(rs1Value + imm, "Load");
       const half = memory.readInt16(rs1Value + imm);
       registerSet.setRegister(rd, half);
 
@@ -146,6 +135,7 @@ const opcode0x03func3Table: FuncTable<I_Type> = new Map([
       const { rd, rs1, imm } = instruction;
       const rs1Value = registerSet.getRegister(rs1);
 
+      cpu.checkMemoryAccess(rs1Value + imm, "Load");
       const word = memory.readInt32(rs1Value + imm);
       registerSet.setRegister(rd, word);
 
@@ -161,6 +151,7 @@ const opcode0x03func3Table: FuncTable<I_Type> = new Map([
       const { rd, rs1, imm } = instruction;
       const rs1Value = registerSet.getRegister(rs1);
 
+      cpu.checkMemoryAccess(rs1Value + imm, "Load");
       const byte = memory.readUint8(rs1Value + imm);
       registerSet.setRegister(rd, byte);
 
@@ -176,6 +167,7 @@ const opcode0x03func3Table: FuncTable<I_Type> = new Map([
       const { rd, rs1, imm } = instruction;
       const rs1Value = registerSet.getRegister(rs1);
 
+      cpu.checkMemoryAccess(rs1Value + imm, "Load");
       const half = memory.readUint16(rs1Value + imm);
       registerSet.setRegister(rd, half);
 
@@ -335,8 +327,99 @@ const opcode0x73func3Table: FuncTable<I_Type> = new Map([
   [
     0x0,
     (instruction: I_Type, machine: Machine) => {
-      // TODO: Implement ECALL
-      throw Error("ECALL not implemented");
+      const { cpu } = machine;
+      if (instruction.func12 === 0x302) {
+        cpu.returnFromMachine();
+      } else if (instruction.func12 === 0x000) {
+        cpu.environmentCall();
+      } else if (instruction.func12 === 0x001) {
+        cpu.trap(3);
+      } else {
+        throw new Error(
+          `Illegal instruction 0x${instruction.bits.toString(16)}`,
+        );
+      }
+    },
+  ],
+  [
+    0x1,
+    (instruction: I_Type, machine: Machine) => {
+      const { rd, rs1, func12 } = instruction;
+      const { registerSet, cpu } = machine;
+      const oldValue = cpu.readCsr(func12);
+      const newValue = registerSet.getRegister(rs1);
+      if (rd !== 0) {
+        registerSet.setRegister(rd, oldValue);
+      }
+      cpu.writeCsr(func12, newValue);
+      cpu.pc += 4;
+    },
+  ],
+  [
+    0x2,
+    (instruction: I_Type, machine: Machine) => {
+      const { rd, rs1, func12 } = instruction;
+      const { registerSet, cpu } = machine;
+      const oldValue = cpu.readCsr(func12);
+      const sourceValue = registerSet.getRegisterU(rs1);
+      if (rd !== 0) {
+        registerSet.setRegister(rd, oldValue);
+      }
+      cpu.writeCsr(func12, oldValue | sourceValue);
+      cpu.pc += 4;
+    },
+  ],
+  [
+    0x3,
+    (instruction: I_Type, machine: Machine) => {
+      const { rd, rs1, func12 } = instruction;
+      const { registerSet, cpu } = machine;
+      const oldValue = cpu.readCsr(func12);
+      const sourceValue = registerSet.getRegisterU(rs1);
+      if (rd !== 0) {
+        registerSet.setRegister(rd, oldValue);
+      }
+      cpu.writeCsr(func12, oldValue & ~sourceValue);
+      cpu.pc += 4;
+    },
+  ],
+  [
+    0x5,
+    (instruction: I_Type, machine: Machine) => {
+      const { rd, rs1, func12 } = instruction;
+      const { cpu } = machine;
+      const oldValue = cpu.readCsr(func12);
+      if (rd !== 0) {
+        machine.registerSet.setRegister(rd, oldValue);
+      }
+      cpu.writeCsr(func12, rs1);
+      cpu.pc += 4;
+    },
+  ],
+  [
+    0x6,
+    (instruction: I_Type, machine: Machine) => {
+      const { rd, rs1, func12 } = instruction;
+      const { cpu } = machine;
+      const oldValue = cpu.readCsr(func12);
+      if (rd !== 0) {
+        machine.registerSet.setRegister(rd, oldValue);
+      }
+      cpu.writeCsr(func12, oldValue | rs1);
+      cpu.pc += 4;
+    },
+  ],
+  [
+    0x7,
+    (instruction: I_Type, machine: Machine) => {
+      const { rd, rs1, func12 } = instruction;
+      const { cpu } = machine;
+      const oldValue = cpu.readCsr(func12);
+      if (rd !== 0) {
+        machine.registerSet.setRegister(rd, oldValue);
+      }
+      cpu.writeCsr(func12, oldValue & ~rs1);
+      cpu.pc += 4;
     },
   ],
 ]);

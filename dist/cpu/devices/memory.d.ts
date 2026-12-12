@@ -3,12 +3,14 @@ export type MemoryDeviceParams = {
     end: number;
     remap?: boolean;
     name?: string;
+    machineOnly?: boolean;
 };
 export declare class MemoryDevice {
     start: number;
     end: number;
     remap: boolean;
     name?: string;
+    machineOnly: boolean;
     constructor(params: MemoryDeviceParams);
     getDeviceAddress(memoryAddress: number): number;
     readInt8(address: number): number;

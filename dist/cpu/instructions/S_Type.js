@@ -68,10 +68,11 @@ const opcode0x23func3Table = new Map([
         0x0,
         (instruction, machine) => {
             const { rs1, rs2, imm } = instruction;
-            const { registerSet, memory } = machine;
+            const { registerSet, memory, cpu } = machine;
             const rs1Value = registerSet.getRegister(rs1);
             const rs2Value = registerSet.getRegister(rs2);
             const byte = (0, bitops_1.getRange)(rs2Value, 7, 0);
+            cpu.checkMemoryAccess(rs1Value + imm, "Store");
             memory.writeInt8(rs1Value + imm, byte);
         },
     ],
@@ -79,10 +80,11 @@ const opcode0x23func3Table = new Map([
         0x1,
         (instruction, machine) => {
             const { rs1, rs2, imm } = instruction;
-            const { registerSet, memory } = machine;
+            const { registerSet, memory, cpu } = machine;
             const rs1Value = registerSet.getRegister(rs1);
             const rs2Value = registerSet.getRegister(rs2);
             const half = (0, bitops_1.getRange)(rs2Value, 15, 0);
+            cpu.checkMemoryAccess(rs1Value + imm, "Store");
             memory.writeInt16(rs1Value + imm, half);
         },
     ],
@@ -90,9 +92,10 @@ const opcode0x23func3Table = new Map([
         0x2,
         (instruction, machine) => {
             const { rs1, rs2, imm } = instruction;
-            const { registerSet, memory } = machine;
+            const { registerSet, memory, cpu } = machine;
             const rs1Value = registerSet.getRegister(rs1);
             const rs2Value = registerSet.getRegister(rs2);
+            cpu.checkMemoryAccess(rs1Value + imm, "Store");
             memory.writeInt32(rs1Value + imm, rs2Value);
         },
     ],

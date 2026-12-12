@@ -28,6 +28,60 @@ describe("Testing R-Type instruction execution:", () => {
 
     expect(machine.registerSet.getRegister(3)).toBe(8);
   });
+
+  test("Execute RV32M multiply instructions", () => {
+    const machine = new Machine();
+
+    machine.registerSet.setRegister(1, -2);
+    machine.registerSet.setRegister(2, 3);
+    machine.cpu.executeInstruction(Assembler.assembleLine("mul x3, x1, x2").bits);
+    machine.cpu.executeInstruction(Assembler.assembleLine("mulh x4, x1, x2").bits);
+    machine.cpu.executeInstruction(Assembler.assembleLine("mulhsu x5, x1, x2").bits);
+    machine.cpu.executeInstruction(Assembler.assembleLine("mulhu x6, x1, x2").bits);
+
+    expect(machine.registerSet.getRegister(3)).toBe(-6);
+    expect(machine.registerSet.getRegister(4)).toBe(-1);
+    expect(machine.registerSet.getRegister(5)).toBe(-1);
+    expect(machine.registerSet.getRegister(6)).toBe(2);
+  });
+
+  test("Execute RV32M division and remainder instructions", () => {
+    const machine = new Machine();
+
+    machine.registerSet.setRegister(1, -7);
+    machine.registerSet.setRegister(2, 3);
+    machine.cpu.executeInstruction(Assembler.assembleLine("div x3, x1, x2").bits);
+    machine.cpu.executeInstruction(Assembler.assembleLine("rem x4, x1, x2").bits);
+
+    machine.registerSet.setRegisterU(1, 0xffffffff);
+    machine.registerSet.setRegisterU(2, 2);
+    machine.cpu.executeInstruction(Assembler.assembleLine("divu x5, x1, x2").bits);
+    machine.cpu.executeInstruction(Assembler.assembleLine("remu x6, x1, x2").bits);
+
+    expect(machine.registerSet.getRegister(3)).toBe(-2);
+    expect(machine.registerSet.getRegister(4)).toBe(-1);
+    expect(machine.registerSet.getRegisterU(5)).toBe(0x7fffffff);
+    expect(machine.registerSet.getRegisterU(6)).toBe(1);
+  });
+
+  test("Handle RV32M division edge cases", () => {
+    const machine = new Machine();
+
+    machine.registerSet.setRegister(1, 0);
+    machine.registerSet.setRegister(2, 0);
+    machine.cpu.executeInstruction(Assembler.assembleLine("div x3, x1, x2").bits);
+    machine.cpu.executeInstruction(Assembler.assembleLine("rem x4, x1, x2").bits);
+
+    machine.registerSet.setRegister(1, -0x80000000);
+    machine.registerSet.setRegister(2, -1);
+    machine.cpu.executeInstruction(Assembler.assembleLine("div x5, x1, x2").bits);
+    machine.cpu.executeInstruction(Assembler.assembleLine("rem x6, x1, x2").bits);
+
+    expect(machine.registerSet.getRegister(3)).toBe(-1);
+    expect(machine.registerSet.getRegister(4)).toBe(0);
+    expect(machine.registerSet.getRegister(5)).toBe(-0x80000000);
+    expect(machine.registerSet.getRegister(6)).toBe(0);
+  });
 });
 
 describe("Testing basic toy programs:", () => {

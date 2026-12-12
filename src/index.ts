@@ -1,5 +1,2 @@
-import { Assembler } from "./Assembler/assembler";
-import { CPU, RegisterSet } from "./cpu/cpu";
-
-export { CPU, RegisterSet } from "./cpu/cpu";
+export { machine } from "./cpu/machine";
 export { Assembler } from "./Assembler/assembler";

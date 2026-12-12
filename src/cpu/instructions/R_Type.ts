@@ -1,7 +1,13 @@
 import { getRange, setRange } from "../../utils/bitops";
 import { CPU } from "../cpu";
 import { Machine } from "../machine";
-import { FuncTable, Instruction, InstructionType, InstructionValues, OpcodeFuncTable } from "./Instruction";
+import {
+  FuncTable,
+  Instruction,
+  InstructionType,
+  InstructionValues,
+  OpcodeFuncTable,
+} from "./Instruction";
 
 /**
 R_Type instructions: operate on two source registers and write the result to a destination register 
@@ -27,6 +33,16 @@ srl           0b0000000	  0b101	    Shift right logical (zeros shifted in)
 sra           0b0100000	  0b101	    Shift right arithmetic (sign bit preserved)
 or            0b0000000	  0b110	    rd = rs1 | rs2
 and           0b0000000	  0b111	    rd = rs1 & rs2
+
+mul         	0b0000001	  0b000	    rd = rs1 * rs2
+mulh         	0b0000001	  0b001	    rd = (rs1 * rs2) >> 32
+mulhsu        0b0000001	  0b010	    rd = (rs1 * rs2) >> 32 (signed rs1, unsigned rs2)
+mulhu         0b0000001	  0b011	    rd = (rs1 * rs2) >> 32 (unsigned)
+div           0b0000001	  0b100	    rd = rs1 / rs2
+divu          0b0000001	  0b101	    rd = rs1 / rs2 (unsigned)
+rem           0b0000001	  0b110	    rd = rs1 % rs2
+remu          0b0000001	  0b111	    rd = rs1 % rs2 (unsigned)
+
  */
 
 export class R_Type extends Instruction {
@@ -92,8 +108,11 @@ const opcode0x33func3Table: FuncTable<R_Type> = new Map([
         const sum = rs1Value + rs2Value;
         registerSet.setRegister(rd, sum);
       } else if (func7 === 0x20) {
-        const difference = registerSet.getRegister(rs1) - registerSet.getRegister(rs2);
+        const difference =
+          registerSet.getRegister(rs1) - registerSet.getRegister(rs2);
         registerSet.setRegister(rd, difference);
+      } else if (func7 === 0x01) {
+        registerSet.setRegister(rd, Math.imul(rs1Value, rs2Value));
       }
     },
   ],
@@ -105,10 +124,15 @@ const opcode0x33func3Table: FuncTable<R_Type> = new Map([
       const { registerSet } = machine;
 
       const rs1Value = registerSet.getRegister(rs1);
-      const rs2Value = registerSet.getRegisterU(rs2);
+      const rs2Value = registerSet.getRegister(rs2);
 
-      const result = rs1Value << rs2Value;
-      registerSet.setRegister(rd, result);
+      if (instruction.func7 === 0x00) {
+        const result = rs1Value << rs2Value;
+        registerSet.setRegister(rd, result);
+      } else if (instruction.func7 === 0x01) {
+        const high = mulSignedHigh32(rs1Value, rs2Value);
+        registerSet.setRegister(rd, high);
+      }
     },
   ],
 
@@ -121,8 +145,16 @@ const opcode0x33func3Table: FuncTable<R_Type> = new Map([
       const rs1Value = registerSet.getRegister(rs1);
       const rs2Value = registerSet.getRegister(rs2);
 
-      const result = rs1Value < rs2Value ? 1 : 0;
-      registerSet.setRegister(rd, result);
+      if (instruction.func7 === 0x01) {
+        const high = mulSignedUnsignedHigh32(
+          rs1Value,
+          registerSet.getRegisterU(rs2),
+        );
+        registerSet.setRegister(rd, high);
+      } else if (instruction.func7 === 0x00) {
+        const result = rs1Value < rs2Value ? 1 : 0;
+        registerSet.setRegister(rd, result);
+      }
     },
   ],
 
@@ -135,8 +167,13 @@ const opcode0x33func3Table: FuncTable<R_Type> = new Map([
       const rs1Value = registerSet.getRegisterU(rs1);
       const rs2Value = registerSet.getRegisterU(rs2);
 
-      const result = rs1Value < rs2Value ? 1 : 0;
-      registerSet.setRegister(rd, result);
+      if (instruction.func7 === 0x01) {
+        const high = mulUnsignedHigh32(rs1Value, rs2Value);
+        registerSet.setRegister(rd, high);
+      } else if (instruction.func7 === 0x00) {
+        const result = rs1Value < rs2Value ? 1 : 0;
+        registerSet.setRegister(rd, result);
+      }
     },
   ],
 
@@ -149,8 +186,24 @@ const opcode0x33func3Table: FuncTable<R_Type> = new Map([
       const rs1Value = registerSet.getRegister(rs1);
       const rs2Value = registerSet.getRegister(rs2);
 
-      const result = rs1Value ^ rs2Value;
-      registerSet.setRegister(rd, result);
+      if (instruction.func7 === 0x01) {
+        const dividend = rs1Value;
+        const divisor = rs2Value;
+        let quotient = 0;
+        if (divisor !== 0) {
+          if (dividend === -0x80000000 && divisor === -1) {
+            quotient = -0x80000000;
+          } else {
+            quotient = Math.trunc(dividend / divisor);
+          }
+        } else {
+          quotient = -1;
+        }
+        registerSet.setRegister(rd, quotient);
+      } else if (instruction.func7 === 0x00) {
+        const result = rs1Value ^ rs2Value;
+        registerSet.setRegister(rd, result);
+      }
     },
   ],
 
@@ -163,7 +216,13 @@ const opcode0x33func3Table: FuncTable<R_Type> = new Map([
       const rs1Value = registerSet.getRegister(rs1);
       const rs2Value = registerSet.getRegister(rs2);
 
-      if (func7 === 0x00) {
+      if (func7 === 0x01) {
+        const dividend = registerSet.getRegisterU(rs1);
+        const divisor = registerSet.getRegisterU(rs2);
+        const quotient =
+          divisor === 0 ? 0xffffffff : Math.floor(dividend / divisor);
+        registerSet.setRegister(rd, quotient);
+      } else if (func7 === 0x00) {
         const result = rs1Value >>> rs2Value;
         registerSet.setRegister(rd, result);
       } else if (func7 === 0x20) {
@@ -182,8 +241,22 @@ const opcode0x33func3Table: FuncTable<R_Type> = new Map([
       const rs1Value = registerSet.getRegister(rs1);
       const rs2Value = registerSet.getRegister(rs2);
 
-      const result = rs1Value | rs2Value;
-      registerSet.setRegister(rd, result);
+      if (instruction.func7 === 0x01) {
+        let remainder = 0;
+        if (rs2Value !== 0) {
+          if (rs1Value === -0x80000000 && rs2Value === -1) {
+            remainder = 0;
+          } else {
+            remainder = rs1Value % rs2Value;
+          }
+        } else {
+          remainder = rs1Value;
+        }
+        registerSet.setRegister(rd, remainder);
+      } else if (instruction.func7 === 0x00) {
+        const result = rs1Value | rs2Value;
+        registerSet.setRegister(rd, result);
+      }
     },
   ],
 
@@ -196,10 +269,51 @@ const opcode0x33func3Table: FuncTable<R_Type> = new Map([
       const rs1Value = registerSet.getRegister(rs1);
       const rs2Value = registerSet.getRegister(rs2);
 
-      const result = rs1Value & rs2Value;
-      registerSet.setRegister(rd, result);
+      if (instruction.func7 === 0x01) {
+        const dividend = registerSet.getRegisterU(rs1);
+        const divisor = registerSet.getRegisterU(rs2);
+        const remainder = divisor === 0 ? dividend : dividend % divisor;
+        registerSet.setRegisterU(rd, remainder);
+      } else if (instruction.func7 === 0x00) {
+        const result = rs1Value & rs2Value;
+        registerSet.setRegister(rd, result);
+      }
     },
   ],
 ]);
 
-export const r_TypeOpcodeTable: OpcodeFuncTable<R_Type> = new Map([[0x33, opcode0x33func3Table]]);
+function mulUnsignedHigh32(a: number, b: number): number {
+  const aLow = a & 0xffff;
+  const aHigh = (a >>> 16) & 0xffff;
+  const bLow = b & 0xffff;
+  const bHigh = (b >>> 16) & 0xffff;
+
+  const low = Math.imul(aLow, bLow) >>> 0;
+  const cross = Math.imul(aHigh, bLow) + Math.imul(aLow, bHigh);
+  const carry = (cross % 0x10000) * 0x10000 + low >= 0x100000000 ? 1 : 0;
+  const high = Math.imul(aHigh, bHigh) + Math.floor(cross / 0x10000) + carry;
+  return high >>> 0;
+}
+
+function mulSignedHigh32(a: number, b: number): number {
+  let high = mulUnsignedHigh32(a >>> 0, b >>> 0);
+  if (a < 0) {
+    high = (high - b) >>> 0;
+  }
+  if (b < 0) {
+    high = (high - a) >>> 0;
+  }
+  return high | 0;
+}
+
+function mulSignedUnsignedHigh32(a: number, b: number): number {
+  let high = mulUnsignedHigh32(a >>> 0, b);
+  if (a < 0) {
+    high = (high - b) >>> 0;
+  }
+  return high | 0;
+}
+
+export const r_TypeOpcodeTable: OpcodeFuncTable<R_Type> = new Map([
+  [0x33, opcode0x33func3Table],
+]);

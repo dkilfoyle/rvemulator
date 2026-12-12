@@ -270,6 +270,15 @@ const instructionTable = new Map<string, InstructionValues>([
   ["or", { type: InstructionType.R, opcode: 0x33, func3: 0x6, func7: 0x00 }],
   ["and", { type: InstructionType.R, opcode: 0x33, func3: 0x7, func7: 0x00 }],
 
+  ["mul", { type: InstructionType.R, opcode: 0x33, func3: 0x0, func7: 0x01 }],
+  ["mulh", { type: InstructionType.R, opcode: 0x33, func3: 0x1, func7: 0x01 }],
+  ["mulhsu", { type: InstructionType.R, opcode: 0x33, func3: 0x2, func7: 0x01 }],
+  ["mulhu", { type: InstructionType.R, opcode: 0x33, func3: 0x3, func7: 0x01 }],
+  ["div", { type: InstructionType.R, opcode: 0x33, func3: 0x4, func7: 0x01 }],
+  ["divu", { type: InstructionType.R, opcode: 0x33, func3: 0x5, func7: 0x01 }],
+  ["rem", { type: InstructionType.R, opcode: 0x33, func3: 0x6, func7: 0x01 }],
+  ["remu", { type: InstructionType.R, opcode: 0x33, func3: 0x7, func7: 0x01 }],
+
   ["ecall", { type: InstructionType.I, opcode: 0x73, func3: 0x0, func7: 0x00 }],
 ]);
 
